@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FocusTimer - Pomodoro Productivity App</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+            width: 100%;
+            max-width: 900px;
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(to right, #4A00E0, #8E2DE2);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            opacity: 0.9;
+            font-size: 1rem;
+        }
+
+        .app-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            min-height: 500px;
+        }
+
+        @media (max-width: 768px) {
+            .app-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .timer-section {
+            padding: 30px;
+            background: #f8f9fa;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .timer-circle {
+            width: 250px;
+            height: 250px;
+            border-radius: 50%;
+            background: white;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 30px;
+            position: relative;
+            border: 8px solid #4A00E0;
+        }
+
+        .timer-display {
+            font-size: 3.5rem;
+            font-weight: bold;
+            color: #4A00E0;
+            margin-bottom: 5px;
+        }
+
+        .timer-state {
+            font-size: 1.2rem;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .timer-controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .timer-btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .start-btn {
+            background: #4A00E0;
+            color: white;
+        }
+
+        .start-btn:hover {
+            background: #3a00b0;
+            transform: translateY(-2px);
+        }
+
+        .pause-btn {
+            background: #FF9800;
+            color: white;
+        }
+
+        .pause-btn:hover {
+            background: #e68900;
+            transform: translateY(-2px);
+        }
+
+        .reset-btn {
+            background: #f8f9fa;
+            color: #333;
+            border: 2px solid #dee2e6;
+        }
+
+        .reset-btn:hover {
+            background: #e9ecef;
+            transform: translateY(-2px);
+        }
+
+        .session-controls {
+            display: flex;
+            gap: 15px;
+        }
+
+        .session-btn {
+            padding: 8px 15px;
+            background: white;
+            border: 2px solid #dee2e6;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .session-btn.active {
+            background: #4A00E0;
+            color: white;
+            border-color: #4A00E0;
+        }
+
+        .tasks-section {
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .section-title {
+            color: #4A00E0;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .task-input-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .task-input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .task-input:focus {
+            border-color: #4A00E0;
+        }
+
+        .add-task-btn {
+            background: #4A00E0;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 0 20px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .add-task-btn:hover {
+            background: #3a00b0;
+        }
+
+        .tasks-list {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 20px;
+        }
+
+        .task-item {
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.3s;
+        }
+
+        .task-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .task-item.completed {
+            opacity: 0.7;
+            background: #f8f9fa;
+        }
+
+        .task-checkbox {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #dee2e6;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .task-checkbox.checked {
+            background: #4A00E0;
+            border-color: #4A00E0;
+            color: white;
+        }
+
+        .task-text {
+            flex: 1;
+            font-size: 1rem;
+        }
+
+        .task-text.completed {
+            text-decoration: line-through;
+            color: #6c757d;
+        }
+
+        .task-pomodoros {
+            display: flex;
+            gap: 5px;
+        }
+
+        .pomodoro-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #e9ecef;
+        }
+
+        .pomodoro-dot.completed {
+            background: #4A00E0;
+        }
+
+        .delete-task {
+            background: none;
+            border: none;
+            color: #dc3545;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: color 0.3s;
+        }
+
+        .delete-task:hover {
+            color: #c82333;
+        }
+
+        .stats-section {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #4A00E0;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #6c757d;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            color: #6c757d;
+            border-top: 1px solid #e9ecef;
+        }
+
+        /* Animation for timer */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+
+        .pulse {
+            animation: pulse 1s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-clock"></i> FocusTimer</h1>
+            <p class="subtitle">Boost your productivity with the Pomodoro Technique</p>
+        </header>
+        
+        <div class="app-content">
+            <div class="timer-section">
+                <div class="timer-circle" id="timer-circle">
+                    <div class="timer-display" id="timer-display">25:00</div>
+                    <div class="timer-state" id="timer-state">Ready to Focus</div>
+                </div>
+                
+                <div class="timer-controls">
+                    <button class="timer-btn start-btn" id="start-btn">
+                        <i class="fas fa-play"></i> Start
+                    </button>
+                    <button class="timer-btn pause-btn" id="pause-btn" style="display: none;">
+                        <i class="fas fa-pause"></i> Pause
+                    </button>
+                    <button class="timer-btn reset-btn" id="reset-btn">
+                        <i class="fas fa-redo"></i> Reset
+                    </button>
+                </div>
+                
+                <div class="session-controls">
+                    <button class="session-btn active" data-minutes="25">Pomodoro</button>
+                    <button class="session-btn" data-minutes="5">Short Break</button>
+                    <button class="session-btn" data-minutes="15">Long Break</button>
+                </div>
+            </div>
+            
+            <div class="tasks-section">
+                <h2 class="section-title">
+                    <i class="fas fa-tasks"></i> Today's Tasks
+                </h2>
+                
+                <div class="task-input-container">
+                    <input type="text" class="task-input" id="task-input" placeholder="Add a new task...">
+                    <button class="add-task-btn" id="add-task-btn">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                </div>
+                
+                <div class="tasks-list" id="tasks-list">
+                    <!-- Tasks will be added here dynamically -->
+                </div>
+                
+                <div class="stats-section">
+                    <div class="stat-card">
+                        <div class="stat-value" id="completed-pomodoros">0</div>
+                        <div class="stat-label">Pomodoros</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="completed-tasks">0</div>
+                        <div class="stat-label">Tasks Done</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="focus-time">0h</div>
+                        <div class="stat-label">Focus Time</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>Work in focused 25-minute intervals with 5-minute breaks. Complete 4 pomodoros for a longer break.</p>
+        </div>
+    </div>
+
+    <script>
+        // DOM elements
+        const timerDisplay = document.getElementById('timer-display');
+        const timerState = document.getElementById('timer-state');
+        const timerCircle = document.getElementById('timer-circle');
+        const startBtn = document.getElementById('start-btn');
+        const pauseBtn = document.getElementById('pause-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const sessionBtns = document.querySelectorAll('.session-btn');
+        const taskInput = document.getElementById('task-input');
+        const addTaskBtn = document.getElementById('add-task-btn');
+        const tasksList = document.getElementById('tasks-list');
+        const completedPomodorosEl = document.getElementById('completed-pomodoros');
+        const completedTasksEl = document.getElementById('completed-tasks');
+        const focusTimeEl = document.getElementById('focus-time');
+
+        // Timer state
+        let timer;
+        let isRunning = false;
+        let timeLeft = 25 * 60; // 25 minutes in seconds
+        let currentSession = 'pomodoro';
+        let completedPomodoros = 0;
+        let completedTasks = 0;
+        let totalFocusTime = 0; // in minutes
+
+        // Tasks array
+        let tasks = [];
+
+        // Initialize the app
+        function init() {
+            loadData();
+            updateTimerDisplay();
+            updateStats();
+            renderTasks();
+            
+            // Event listeners for timer controls
+            startBtn.addEventListener('click', startTimer);
+            pauseBtn.addEventListener('click', pauseTimer);
+            resetBtn.addEventListener('click', resetTimer);
+            
+            // Event listeners for session buttons
+            sessionBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const minutes = parseInt(btn.getAttribute('data-minutes'));
+                    switchSession(minutes, btn.textContent.toLowerCase());
+                    
+                    sessionBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                });
+            });
+            
+            // Event listeners for task management
+            addTaskBtn.addEventListener('click', addTask);
+            taskInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    addTask();
+                }
+            });
+        }
+
+        // Timer functions
+        function startTimer() {
+            if (isRunning) return;
+            
+            isRunning = true;
+            startBtn.style.display = 'none';
+            pauseBtn.style.display = 'flex';
+            timerState.textContent = currentSession === 'pomodoro' ? 'Focus Time' : 'Break Time';
+            timerCircle.classList.add('pulse');
+            
+            timer = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    timerComplete();
+                }
+            }, 1000);
+        }
+
+        function pauseTimer() {
+            if (!isRunning) return;
+            
+            isRunning = false;
+            startBtn.style.display = 'flex';
+            pauseBtn.style.display = 'none';
+            timerState.textContent = 'Paused';
+            timerCircle.classList.remove('pulse');
+            
+            clearInterval(timer);
+        }
+
+        function resetTimer() {
+            pauseTimer();
+            
+            // Reset to current session time
+            const minutes = parseInt(document.querySelector('.session-btn.active').getAttribute('data-minutes'));
+            timeLeft = minutes * 60;
+            updateTimerDisplay();
+            timerState.textContent = 'Ready to Focus';
+        }
+
+        function switchSession(minutes, sessionType) {
+            pauseTimer();
+            timeLeft = minutes * 60;
+            currentSession = sessionType.includes('pomodoro') ? 'pomodoro' : 'break';
+            updateTimerDisplay();
+            timerState.textContent = 'Ready to ' + (currentSession === 'pomodoro' ? 'Focus' : 'Relax');
+        }
+
+        function timerComplete() {
+            isRunning = false;
+            startBtn.style.display = 'flex';
+            pauseBtn.style.display = 'none';
+            timerCircle.classList.remove('pulse');
+            
+            // Play completion sound (browser will block this without user interaction)
+            try {
+                const audio = new Audio('data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA');
+                audio.play().catch(() => {});
+            } catch (e) {}
+            
+            // Update stats
+            if (currentSession === 'pomodoro') {
+                completedPomodoros++;
+                totalFocusTime += 25; // 25 minutes per pomodoro
+                
+                // Check if it's time for a long break
+                if (completedPomodoros % 4 === 0) {
+                    timerState.textContent = 'Pomodoro completed! Time for a long break.';
+                    // Auto-switch to long break
+                    sessionBtns[2].click();
+                } else {
+                    timerState.textContent = 'Pomodoro completed! Time for a short break.';
+                    // Auto-switch to short break
+                    sessionBtns[1].click();
+                }
+                
+                // Increment pomodoro count for active task
+                const activeTask = tasks.find(task => !task.completed);
+                if (activeTask) {
+                    activeTask.pomodoros++;
+                    if (activeTask.pomodoros >= activeTask.estimatedPomodoros) {
+                        activeTask.completed = true;
+                        completedTasks++;
+                    }
+                    saveData();
+                    renderTasks();
+                }
+            } else {
+                timerState.textContent = 'Break over! Ready for another pomodoro?';
+                // Auto-switch back to pomodoro
+                sessionBtns[0].click();
+            }
+            
+            updateStats();
+            saveData();
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            timerDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        // Task management functions
+        function addTask() {
+            const text = taskInput.value.trim();
+            if (text === '') return;
+            
+            const newTask = {
+                id: Date.now(),
+                text: text,
+                completed: false,
+                pomodoros: 0,
+                estimatedPomodoros: 1
+            };
+            
+            tasks.push(newTask);
+            taskInput.value = '';
+            saveData();
+            renderTasks();
+        }
+
+        function toggleTask(id) {
+            const task = tasks.find(t => t.id === id);
+            if (task) {
+                task.completed = !task.completed;
+                if (task.completed) {
+                    completedTasks++;
+                } else {
+                    completedTasks = Math.max(0, completedTasks - 1);
+                }
+                saveData();
+                renderTasks();
+                updateStats();
+            }
+        }
+
+        function deleteTask(id) {
+            const task = tasks.find(t => t.id === id);
+            if (task && task.completed) {
+                completedTasks = Math.max(0, completedTasks - 1);
+            }
+            tasks = tasks.filter(t => t.id !== id);
+            saveData();
+            renderTasks();
+            updateStats();
+        }
+
+        function renderTasks() {
+            tasksList.innerHTML = '';
+            
+            if (tasks.length === 0) {
+                tasksList.innerHTML = '<div style="text-align: center; color: #6c757d; padding: 20px;">No tasks yet. Add your first task above!</div>';
+                return;
+            }
+            
+            tasks.forEach(task => {
+                const taskItem = document.createElement('div');
+                taskItem.className = `task-item ${task.completed ? 'completed' : ''}`;
+                
+                // Create pomodoro dots
+                let pomodoroDots = '';
+                for (let i = 0; i < task.estimatedPomodoros; i++) {
+                    pomodoroDots += `<div class="pomodoro-dot ${i < task.pomodoros ? 'completed' : ''}"></div>`;
+                }
+                
+                taskItem.innerHTML = `
+                    <div class="task-checkbox ${task.completed ? 'checked' : ''}" data-id="${task.id}">
+                        ${task.completed ? '<i class="fas fa-check"></i>' : ''}
+                    </div>
+                    <div class="task-text ${task.completed ? 'completed' : ''}">${task.text}</div>
+                    <div class="task-pomodoros">
+                        ${pomodoroDots}
+                    </div>
+                    <button class="delete-task" data-id="${task.id}">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                `;
+                
+                tasksList.appendChild(taskItem);
+            });
+            
+            // Add event listeners to task checkboxes and delete buttons
+            document.querySelectorAll('.task-checkbox').forEach(checkbox => {
+                checkbox.addEventListener('click', (e) => {
+                    const id = parseInt(e.currentTarget.getAttribute('data-id'));
+                    toggleTask(id);
+                });
+            });
+            
+            document.querySelectorAll('.delete-task').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const id = parseInt(e.currentTarget.getAttribute('data-id'));
+                    deleteTask(id);
+                });
+            });
+        }
+
+        // Stats and data persistence
+        function updateStats() {
+            completedPomodorosEl.textContent = completedPomodoros;
+            completedTasksEl.textContent = completedTasks;
+            focusTimeEl.textContent = `${Math.floor(totalFocusTime / 60)}h ${totalFocusTime % 60}m`;
+        }
+
+        function saveData() {
+            const data = {
+                tasks: tasks,
+                completedPomodoros: completedPomodoros,
+                completedTasks: completedTasks,
+                totalFocusTime: totalFocusTime
+            };
+            localStorage.setItem('focusTimerData', JSON.stringify(data));
+        }
+
+        function loadData() {
+            const savedData = localStorage.getItem('focusTimerData');
+            if (savedData) {
+                const data = JSON.parse(savedData);
+                tasks = data.tasks || [];
+                completedPomodoros = data.completedPomodoros || 0;
+                completedTasks = data.completedTasks || 0;
+                totalFocusTime = data.totalFocusTime || 0;
+            }
+        }
+
+        // Initialize the application
+        init();
+    </script>
+</body>
+</html>
